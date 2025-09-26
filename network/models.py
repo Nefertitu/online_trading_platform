@@ -57,15 +57,6 @@ class Product(models.Model):
         help_text="Дата выхода на рынок",
     )
 
-    # owner = models.ForeignKey(
-    #     User,
-    #     on_delete=models.SET_NULL,
-    #     blank=True,
-    #     null=True,
-    #     related_name="owner_product",
-    #     help_text="Владелец продукта (создатель записи)",
-    # )
-
     def __str__(self) -> str:
         """Строковое отображение продукта"""
         return f"Наименование: {self.name}, модель: {self.model}, дата выхода - {self.release_date}"
