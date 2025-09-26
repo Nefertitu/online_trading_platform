@@ -7,7 +7,6 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.serializers import BaseSerializer
 
 from .models import Employee
-from .permissions import IsSelfOnly
 from .serializers import EmployeeProfileSerializer
 
 
@@ -44,7 +43,7 @@ class EmployeeProfileViewSet(viewsets.ModelViewSet):
         if self.action == "create":
             return [permissions.AllowAny()]
         elif self.action in ["retrieve", "update", "partial_update"]:
-            return [permissions.IsAuthenticated(), IsSelfOnly()]
+            return [permissions.IsAuthenticated()]
 
         elif self.action in ["list","destroy"]:
             return [permissions.IsAuthenticated()]
