@@ -29,11 +29,11 @@ class EmployeeProfileViewSet(viewsets.ModelViewSet):
 
     serializer_class = EmployeeProfileSerializer
     queryset = Employee.objects.all()
-    permissions_classes = [permissions.IsActiveEmployee()]
+    permissions_classes = [IsActiveEmployee()]
 
     def get_queryset(self) -> QuerySet[Employee]:
         """Фильтрация - пользователь видит только себя, админ всех"""
 
-        if self.request.employee.is_superuser:
+        if self.request.user.is_superuser:
             return Employee.objects.all()
-        return Employee.objects.filter(pk=self.request.employee.id)
+        return Employee.objects.filter(pk=self.request.user.id)

@@ -27,9 +27,9 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
-    list_display = ("id", "email", "country", "city")
+    list_display = ("id", "name", "email", "country", "city")
     list_filter = ("country", "city")
-    search_fields = ("email", "country", "city")
+    search_fields = ("name", "email", "country", "city")
 
 
 @admin.register(NetworkElement)

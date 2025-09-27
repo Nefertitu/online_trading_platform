@@ -50,9 +50,9 @@ class NetworkElementViewSet(viewsets.ModelViewSet):
         могут работать с данными поставщиков в API
         """
         if self.action in ["create", "list", "retrieve", "destroy"]:
-            return [permissions.IsActiveEmployee()]
+            return [IsActiveEmployee()]
         elif self.action in ["partial_update", "update"]:
-            return [permissions.IsActiveEmployee(), CantUpdateDebt()]
+            return [IsActiveEmployee(), CantUpdateDebt()]
 
     def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         """При полном обновлении данных поставщика запрещено изменение поля 'debt'"""

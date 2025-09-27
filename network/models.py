@@ -4,6 +4,11 @@ from django.db import models
 class Contact(models.Model):
     """Модель Контакт"""
 
+    name = models.CharField(
+        max_length=100,
+        verbose_name="Наименование предприятия",
+        help_text="Введите наименование предприятия для быстрого поиска контактов",
+    )
     email = models.EmailField(
         unique=True,
         verbose_name="Email",
@@ -30,7 +35,7 @@ class Contact(models.Model):
 
     def __str__(self) -> str:
         """Строковое отображение контакта"""
-        return f"{self.country}, {self.city}, {self.street}, {self.house_number} ({self.email})"
+        return f"{self.name}: {self.country}, {self.city}, {self.street}, {self.house_number} ({self.email})"
 
     class Meta:
         verbose_name = "Контакт"
@@ -49,8 +54,6 @@ class Product(models.Model):
     model = models.TextField(
         max_length=100,
         verbose_name="Модель",
-        blank=True,
-        null=True,
         help_text="Введите модель товара",
     )
     release_date = models.DateField(
@@ -65,6 +68,14 @@ class Product(models.Model):
         verbose_name = "Продукт"
         verbose_name_plural = "Продукты"
         ordering = ["name"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["name", "model"],
+                name="unique_product",
+                violation_error_message="Продукт с такими наименованием и моделью уже существует!"
+            ),
+        ]
 
 
 class NetworkElement(models.Model):
@@ -134,6 +145,18 @@ class NetworkElement(models.Model):
                     name="factory_no_supplier",
                     violation_error_message="Завод не может иметь поставщика!",
                 ),
+            models.UniqueConstraint(
+                fields=["name"],
+                condition=models.Q(supplier__isnull=True),
+                name="unique_factory_name",
+                violation_error_message="Завод с таким названием уже существует!"
+            ),
+            models.UniqueConstraint(
+                fields=["name", "supplier"],
+                condition=models.Q(supplier__isnull=False),
+                name="unique_network_element",
+                violation_error_message="Элемент с такими названием и поставщиком уже существует!"
+            ),
         ]
 
     @property
