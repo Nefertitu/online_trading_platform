@@ -23,18 +23,17 @@ class SupplierValidator:
         supplier = data.get("supplier")
         name = data.get("name")
 
-
         if element_type == "factory" and supplier:
             raise serializers.ValidationError("'supplier': Данное поле для завода не заполняется!")
 
         if element_type in ["entrepreneur", "retail"]:
             if not supplier:
-                raise serializers.ValidationError("'supplier': Данное поле обязательно для заполнения для ИП и розничной сети!")
-            if NetworkElement.objects.filter(
-                name=name,
-                supplier=supplier
-            ).exists():
+                raise serializers.ValidationError(
+                    "'supplier': Данное поле обязательно для заполнения для ИП и розничной сети!"
+                )
+            if NetworkElement.objects.filter(name=name, supplier=supplier).exists():
                 raise ValidationError("Элемент с такими названием и поставщиком уже существует!")
+            if supplier and name and supplier.name == name:
+                raise serializers.ValidationError("Поставщик не должен совпадать с элементом сети!")
 
         return data
-

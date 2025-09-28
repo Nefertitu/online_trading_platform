@@ -1,7 +1,7 @@
 from django.urls import reverse
+from drf_yasg.inspectors import view
 from rest_framework import status
 from rest_framework.test import APITestCase
-from drf_yasg.inspectors import view
 
 from employees.models import Employee
 from employees.serializers import EmployeeProfileSerializer
@@ -72,7 +72,6 @@ class EmployeeTestCase(APITestCase):
             self.assertEqual(serializer_class.__name__, "EmployeeProfileSerializer")
             self.assertEqual(data.get("first_name"), "First Test Employee")
             self.assertEqual(data.get("id"), self.employee.pk)
-
 
     def test_employee_delete(self) -> None:
         """Тест удаления пользователя"""

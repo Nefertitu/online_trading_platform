@@ -13,4 +13,3 @@ router.register(r"", NetworkElementViewSet, basename="network")
 urlpatterns = [
     path("", include(router.urls)),
 ]
-

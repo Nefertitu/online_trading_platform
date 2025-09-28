@@ -19,19 +19,9 @@ class Contact(models.Model):
         verbose_name="Страна",
         help_text="Укажите страну",
     )
-    city = models.CharField(
-        max_length=100,
-        verbose_name="Город",
-        help_text="Укажите город")
-    street = models.CharField(
-        max_length=100,
-        verbose_name="Улица",
-        help_text="Укажите улицу")
-    house_number = models.CharField(
-        max_length=10,
-        verbose_name="Номер дома",
-        help_text="Укажите номер дома"
-    )
+    city = models.CharField(max_length=100, verbose_name="Город", help_text="Укажите город")
+    street = models.CharField(max_length=100, verbose_name="Улица", help_text="Укажите улицу")
+    house_number = models.CharField(max_length=10, verbose_name="Номер дома", help_text="Укажите номер дома")
 
     def __str__(self) -> str:
         """Строковое отображение контакта"""
@@ -73,7 +63,7 @@ class Product(models.Model):
             models.UniqueConstraint(
                 fields=["name", "model"],
                 name="unique_product",
-                violation_error_message="Продукт с такими наименованием и моделью уже существует!"
+                violation_error_message="Продукт с такими наименованием и моделью уже существует!",
             ),
         ]
 
@@ -104,7 +94,7 @@ class NetworkElement(models.Model):
     products = models.ManyToManyField(Product)
     supplier = models.ForeignKey(
         "self",
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,  # запрет удаления, если есть зависимые объекты
         null=True,
         blank=True,
         related_name="children",
@@ -135,27 +125,36 @@ class NetworkElement(models.Model):
             models.CheckConstraint(
                 check=models.Q(debt__gte=0),
                 name="debt_non_negative",
-                violation_error_message="Задолженность не может быть отрицательной!"
+                violation_error_message="Задолженность не может быть отрицательной!",
             ),
             models.CheckConstraint(
                 check=models.Q(
-                    models.Q(element_type="factory", supplier__isnull=True) |
-                    models.Q(element_type__in=["retail", "entrepreneur"]),
-                             ),
-                    name="factory_no_supplier",
-                    violation_error_message="Завод не может иметь поставщика!",
+                    models.Q(element_type="factory", supplier__isnull=True)
+                    | models.Q(element_type__in=["retail", "entrepreneur"]),
                 ),
+                name="factory_no_supplier",
+                violation_error_message="Завод не может иметь поставщика!",
+            ),
             models.UniqueConstraint(
                 fields=["name"],
                 condition=models.Q(supplier__isnull=True),
                 name="unique_factory_name",
-                violation_error_message="Завод с таким названием уже существует!"
+                violation_error_message="Завод с таким названием уже существует!",
             ),
             models.UniqueConstraint(
                 fields=["name", "supplier"],
                 condition=models.Q(supplier__isnull=False),
                 name="unique_network_element",
-                violation_error_message="Элемент с такими названием и поставщиком уже существует!"
+                violation_error_message="Элемент с такими названием и поставщиком уже существует!",
+            ),
+            models.CheckConstraint(
+                check=models.Q(
+                    models.Q(element_type="factory", debt__isnull=True)
+                    | models.Q(element_type="factory", debt=0)
+                    | models.Q(element_type__in=["retail", "entrepreneur"], debt__isnull=False, debt__gte=0),
+                ),
+                name="check_debt_validation",
+                violation_error_message="Для завода задолженность не заполняется (всегда равна 0.00), для остальных обязательна (может быть равна 0.00)!",
             ),
         ]
 

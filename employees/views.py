@@ -6,9 +6,10 @@ from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.serializers import BaseSerializer
 
+from employees.permissions import IsActiveEmployee
+
 from .models import Employee
 from .serializers import EmployeeProfileSerializer
-from employees.permissions import IsActiveEmployee
 
 
 class EmployeeCreateApiView(CreateAPIView):
@@ -36,4 +37,8 @@ class EmployeeProfileViewSet(viewsets.ModelViewSet):
 
         if self.request.user.is_superuser:
             return Employee.objects.all()
-        return Employee.objects.filter(pk=self.request.user.id)
+
+        if self.request.user.pk is None:
+            return Employee.objects.none()
+
+        return Employee.objects.filter(id=self.request.user.pk)

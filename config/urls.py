@@ -7,4 +7,3 @@ urlpatterns = [
     path("api/employees/", include("employees.urls", namespace="employees")),
     path("api/network/", include("network.urls", namespace="network")),
 ]
-

@@ -3,7 +3,7 @@ from typing import Optional
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from .models import NetworkElement, Product, Contact
+from .models import Contact, NetworkElement, Product
 from .validators import SupplierValidator
 
 
@@ -13,6 +13,8 @@ class NetworkElementSerializer(serializers.ModelSerializer):
     country = serializers.SerializerMethodField()
     contacts_info = serializers.SerializerMethodField(read_only=True)
     products_info = serializers.SerializerMethodField(read_only=True)
+    supplier_info = serializers.SerializerMethodField(read_only=True)
+    level = serializers.SerializerMethodField(read_only=True)
     created_at = serializers.SerializerMethodField()
 
     name = serializers.CharField(
@@ -36,11 +38,12 @@ class NetworkElementSerializer(serializers.ModelSerializer):
     contacts = serializers.SlugRelatedField(
         slug_field="name",
         queryset=Contact.objects.all(),
+        write_only=True,
         required=True,
         error_messages={
             "required": "Поле обязательно для заполнения!",
+            "null": "Поле не может быть пустым!",
             "does_not_exist": "Несуществующий контакт '{value}' - введите наименование контакта!",
-            "incorrect_type": "Неверный тип. Ожидалось значение str, получено значение {data_type}!",
         },
     )
 
@@ -48,11 +51,12 @@ class NetworkElementSerializer(serializers.ModelSerializer):
         slug_field="model",
         queryset=Product.objects.all(),
         many=True,
+        write_only=True,
         required=True,
         error_messages={
             "required": "Поле обязательно для заполнения!",
+            "null": "Поле не может быть пустым!",
             "does_not_exist": "Несуществующая модель '{value}' - введите модель продукта!",
-            "incorrect_type": "Неверный тип. Ожидалось значение str, получено значение {data_type}!",
         },
     )
 
@@ -60,9 +64,9 @@ class NetworkElementSerializer(serializers.ModelSerializer):
         slug_field="name",
         queryset=NetworkElement.objects.all(),
         required=False,
+        write_only=True,
         error_messages={
             "does_not_exist": "Несуществующий поставщик '{value}' - введите наименование поставщика!",
-            "incorrect_type": "Неверный тип. Ожидалось значение str, получено значение {data_type}!",
             "null": "Данное поле не может иметь значение null!",
         },
     )
@@ -70,12 +74,9 @@ class NetworkElementSerializer(serializers.ModelSerializer):
     debt = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
-        # min_value=0.00,
         required=False,
         error_messages={
             "invalid": "Задолженность должна быть числом!",
-            # "min_value": "Задолженность не может быть отрицательной!",
-            "null": "Данное поле не может иметь значение null!",
         },
     )
 
@@ -91,15 +92,17 @@ class NetworkElementSerializer(serializers.ModelSerializer):
             "products",
             "products_info",
             "supplier",
+            "supplier_info",
+            "level",
             "debt",
-            "created_at"
+            "created_at",
         )
 
         read_only_fields = ["debt", "created_at"]  # запрет обновления через API
 
         validators = [SupplierValidator()]
 
-    def validate(self, data: dict) -> dict | str:
+    def validate(self, data: dict) -> dict:
         """
         Дополнительная валидация для поля 'debt':
         1. Для завода данное поле не заполняется.
@@ -108,23 +111,31 @@ class NetworkElementSerializer(serializers.ModelSerializer):
         """
 
         self.partial_update = getattr(self, "partial", True)
+        debt = data.get("debt")
+        element_type = data.get("element_type")
 
-        if self.partial_update and "debt" in data:
-            raise serializers.ValidationError(
-                {"debt": "Нельзя обновлять задолженность через API!"}
-            )
-
-        if data.get("element_type") == "factory" and data.get("debt"):
+        if element_type == "factory" and debt is not None and debt != 0:
             raise ValidationError({"debt": "Данное поле для завода не заполняется!"})
 
-        if data.get("element_type") != "factory":
-            if not data.get("debt"):
+        if not self.partial_update and element_type != "factory":
+            if not debt:
                 raise ValidationError({"debt": "Для ИП и розничной сети данное поле обязательно для заполнения!"})
-            elif data.get("debt") < 0:
+            elif debt < 0:
                 raise ValidationError({"debt": "Задолженность не может быть отрицательной!"})
+
         return data
 
-    def get_country(self, obj: NetworkElement) -> dict:
+    def to_representation(self, instance: NetworkElement) -> dict:
+        """Возвращает данные для поля 'debt' в зависимости от типа элемента сети"""
+
+        data = super().to_representation(instance)
+
+        if instance.element_type == "factory":
+            data["debt"] = None
+
+        return data
+
+    def get_country(self, obj: NetworkElement) -> str | dict[str, str]:
         """Возвращает страну элемента сети (поставщика)"""
 
         if obj.contacts and obj.contacts.country:
@@ -141,9 +152,17 @@ class NetworkElementSerializer(serializers.ModelSerializer):
             }
         return {"error": "Контакты не указаны!"}
 
-    def get_products_info(self, obj: NetworkElement) -> dict:
+    def get_products_info(self, obj: NetworkElement) -> list[dict[str, str]]:
         """Отображение поля продукты"""
         return [{"name": prod.name, "model": prod.model} for prod in obj.products.all()]
+
+    def get_supplier_info(self, obj: NetworkElement) -> str | None:
+        """Отображение поля поставщик"""
+        return str(obj.supplier) if obj.supplier else None
+
+    def get_level(self, obj: NetworkElement) -> int:
+        """Отображение уровня иерархии элемента сети"""
+        return obj.level
 
     def get_created_at(self, obj: NetworkElement) -> Optional[str]:
         """Форматирует дату создания поставщика в строку"""

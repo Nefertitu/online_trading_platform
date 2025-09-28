@@ -12,16 +12,7 @@ class EmployeeProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Employee
-        fields = (
-            "id",
-            "email",
-            "password",
-            "first_name",
-            "last_name",
-            "full_name",
-            "avatar",
-            "position"
-        )
+        fields = ("id", "email", "password", "first_name", "last_name", "full_name", "avatar", "position")
         extra_kwargs = {
             "password": {"write_only": True},
         }

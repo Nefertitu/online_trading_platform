@@ -1,7 +1,6 @@
 import os
-from pathlib import Path
-
 from datetime import timedelta
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -17,14 +16,14 @@ DEBUG = True if os.getenv("DEBUG") == "True" else False
 ALLOWED_HOSTS = ["*"]
 
 REST_FRAMEWORK = {
-        "DEFAULT_FILTER_BACKENDS": [
-            "django_filters.rest_framework.DjangoFilterBackend",
-        ],
-        "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework_simplejwt.authentication.JWTAuthentication",),
-        # "DEFAULT_PERMISSION_CLASSES": [
-        #     "rest_framework.permissions.IsAuthenticated",
-        "DEFAULT_PERMISSION_CLASSES": [],
-    }
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+    ],
+    "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework_simplejwt.authentication.JWTAuthentication",),
+    # "DEFAULT_PERMISSION_CLASSES": [
+    #     "rest_framework.permissions.IsAuthenticated",
+    "DEFAULT_PERMISSION_CLASSES": [],
+}
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -33,14 +32,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    #other
+    # other
     "rest_framework",
     "django_filters",
     "rest_framework_simplejwt",
     "drf_yasg",
     "employees",
     "network",
-
 ]
 
 MIDDLEWARE = [
@@ -121,4 +119,3 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
-
