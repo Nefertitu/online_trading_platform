@@ -60,6 +60,18 @@ poetry run python manage.py makemigrations
 ```
 poetry run python manage.py migrate
 ```
+
+### Фикстуры данных
+
+* Создание фикстур из существующих данных
+
+- Создать фикстуры для всех моделей
+```
+python manage.py dumpdata employees.Employee --indent 2 > fixtures/employees.json
+python manage.py dumpdata network.Contact --indent 2 > fixtures/contacts.json
+python manage.py dumpdata network.Product --indent 2 > fixtures/products.json
+python manage.py dumpdata network.NetworkElement --indent 2 > fixtures/network_elements.json
+```
 4. Создание суперпользователя
 ```
 poetry run python manage.py csu
