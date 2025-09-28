@@ -29,7 +29,7 @@ class NetworkElementViewSet(viewsets.ModelViewSet):
         "contacts__city",
         "name",
         "created_at",
-    ]  # Пример запроса: /api/network/?ordering=-country,city,name
+    ]  # Пример запроса: /api/network/?ordering=-country
     ordering = ["-contacts__country"]
     filterset_fields = [
         "contacts__country",
