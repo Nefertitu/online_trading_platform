@@ -24,8 +24,8 @@
 - **Django REST Framework 3.10+**
 - **PostgreSQL 10+**
 - **Poetry** (управление зависимостями)
-- **DjangoFilterBackend, SearchFilter, OrderingFilter** (фильтрация в API)???
-- **mypy** (статическая типизация)???
+- **DjangoFilterBackend, SearchFilter, OrderingFilter** (фильтрация в API)
+
 
 ## Установка и запуск
 
