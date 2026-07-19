@@ -21,7 +21,11 @@ dependencies = [
     "unidecode (>=1.4.0,<2.0.0)",
     "djangorestframework-stubs (>=3.16.3,<4.0.0)",
     "django-filter (>=25.1,<26.0)",
-    "djangorestframework-simplejwt (>=5.5.1,<6.0.0)"
+    "djangorestframework-simplejwt (>=5.5.1,<6.0.0)",
+    "drf-yasg (>=1.21.11,<2.0.0)",
+    "parameterized (>=0.9.0,<0.10.0)",
+    "coverage (>=7.10.7,<8.0.0)",
+    "pydantic (>=2.11.9,<3.0.0)"
 ]
 
 
@@ -37,6 +41,7 @@ mypy = "^1.18.2"
 
 [tool.poetry.group.dev.dependencies]
 django-stubs = {extras = ["compatible-mypy"], version = "^5.2.0"}
+types-django-filter = "^25.1.0.20250923"
 
 [tool.mypy]
 disallow_untyped_defs = true

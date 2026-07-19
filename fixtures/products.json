@@ -1,0 +1,38 @@
+[
+{
+  "model": "network.product",
+  "pk": 1,
+  "fields": {
+    "name": "Холодильник ATLANT",
+    "model": "ADVANCE 46-NWI",
+    "release_date": "2025-01-01"
+  }
+},
+{
+  "model": "network.product",
+  "pk": 2,
+  "fields": {
+    "name": "Морозильная камера ATLANT",
+    "model": "ADVANCE 76-ND",
+    "release_date": "2025-01-01"
+  }
+},
+{
+  "model": "network.product",
+  "pk": 3,
+  "fields": {
+    "name": "Стиральная машина ATLANT",
+    "model": "INTENSE 14-C",
+    "release_date": "2025-01-01"
+  }
+},
+{
+  "model": "network.product",
+  "pk": 4,
+  "fields": {
+    "name": "Плита электрическая",
+    "model": "ПЭ 6570-04 S067",
+    "release_date": "2024-01-01"
+  }
+}
+]

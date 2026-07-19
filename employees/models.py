@@ -3,7 +3,7 @@ from django.db import models
 
 
 class Employee(AbstractUser):
-    """Модель пользователя с кастомными полями.
+    """Модель сотрудника с кастомными полями.
     Заменяет стандартный `username` на `email`
     в качестве основного идентификатора."""
 
@@ -32,9 +32,7 @@ class Employee(AbstractUser):
         help_text="Загрузите свой аватар",
     )
     is_active = models.BooleanField(
-        default=False,
-        verbose_name="Активный сотрудник",
-        help_text="Назначение ответственного сотрудника"
+        default=False, verbose_name="Активный сотрудник", help_text="Назначение ответственного сотрудника"
     )
     position = models.CharField(
         max_length=150,
@@ -42,7 +40,6 @@ class Employee(AbstractUser):
         help_text="Укажите должность сотрудника",
         blank=True,
     )
-
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["first_name"]
@@ -67,4 +64,3 @@ class Employee(AbstractUser):
     def __str__(self) -> str:
         """Строковое представление объекта пользователя"""
         return f"{self.full_name} ({self.email}), должность: {self.position}"
-

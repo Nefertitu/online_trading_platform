@@ -6,8 +6,9 @@ from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.serializers import BaseSerializer
 
+from employees.permissions import IsActiveEmployee
+
 from .models import Employee
-from .permissions import IsSelfOnly
 from .serializers import EmployeeProfileSerializer
 
 
@@ -29,31 +30,15 @@ class EmployeeProfileViewSet(viewsets.ModelViewSet):
 
     serializer_class = EmployeeProfileSerializer
     queryset = Employee.objects.all()
-
-    def get_permissions(self) -> List[permissions.BasePermission]:
-        """
-        Управление разрешениями:
-        (GET /users/        # Список (общий только админы, аутентифицированные пользователи свой)
-        GET /users/{id}/    # Просмотр (только владелец)
-        PUT /users/{id}/    # Полное обновление (только владелец)
-        PATCH /users/{id}/  # Частичное обновление (только владелец)
-        DELETE /users/{id}/ # Удаление (только админы)
-        )
-        """
-
-        if self.action == "create":
-            return [permissions.AllowAny()]
-        elif self.action in ["retrieve", "update", "partial_update"]:
-            return [permissions.IsAuthenticated(), IsSelfOnly()]
-
-        elif self.action in ["list","destroy"]:
-            return [permissions.IsAuthenticated()]
-        else:
-            return [permissions.IsAuthenticated()]
+    permissions_classes = [IsActiveEmployee()]
 
     def get_queryset(self) -> QuerySet[Employee]:
         """Фильтрация - пользователь видит только себя, админ всех"""
 
-        if self.request.employee.is_superuser:
+        if self.request.user.is_superuser:
             return Employee.objects.all()
-        return Employee.objects.filter(pk=self.request.employee.id)
+
+        if self.request.user.pk is None:
+            return Employee.objects.none()
+
+        return Employee.objects.filter(id=self.request.user.pk)

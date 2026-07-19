@@ -1,0 +1,50 @@
+[
+{
+  "model": "network.contact",
+  "pk": 1,
+  "fields": {
+    "name": "Электроника и техника",
+    "email": "test_contact_1@example.com",
+    "country": "Россия",
+    "city": "Москва",
+    "street": "ул. Тестовая",
+    "house_number": "д. 1"
+  }
+},
+{
+  "model": "network.contact",
+  "pk": 2,
+  "fields": {
+    "name": "ATLANT",
+    "email": "test_contact_2@example.com",
+    "country": "Белоруссия",
+    "city": "Минск",
+    "street": "ул. Примерная",
+    "house_number": "д. 5"
+  }
+},
+{
+  "model": "network.contact",
+  "pk": 3,
+  "fields": {
+    "name": "ИП Иванов И.И.",
+    "email": "test_contact_3@example.com",
+    "country": "Грузия",
+    "city": "Тбилиси",
+    "street": "ул. Неизвестная, 7",
+    "house_number": "д. 12/1"
+  }
+},
+{
+  "model": "network.contact",
+  "pk": 4,
+  "fields": {
+    "name": "GEFEST",
+    "email": "test_contact_4@example.com",
+    "country": "Белоруссия",
+    "city": "Минск",
+    "street": "ул.Примерная",
+    "house_number": "д.15"
+  }
+}
+]
